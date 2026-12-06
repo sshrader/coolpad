@@ -29,3 +29,14 @@ input{width:100%;font:inherit;color:#fff;background:#0b1a2e;border:1px solid #27
 .leaflet-container{background:#0b1a2e}
 
 .log div{font-size:13px;padding:2px 0}.log .ok{color:#7ee787}.log .err{color:#ff8a80}.log .warn{color:#ffd166}details{margin-top:12px}
+
+/* Santa's sleigh and reindeer */
+.rig{position:absolute;width:150px;transform:translate(-50%,-62%);pointer-events:none}
+.rig .flip{transition:transform .4s}.rigsvg{width:150px;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));animation:bob 1.4s ease-in-out infinite}
+.rigsvg .leg{transform-box:fill-box;transform-origin:50% 0;animation:gallop .45s ease-in-out infinite alternate}
+.rigsvg .l2,.rigsvg .l3{animation-delay:-.22s}.rigsvg .d2 .leg{animation-duration:.5s}
+.rigsvg .sparkle circle{animation:twinkle 1s ease-in-out infinite alternate}.rigsvg .sparkle circle:nth-child(2){animation-delay:-.4s}.rigsvg .sparkle circle:nth-child(3){animation-delay:-.7s}
+.landed .rigsvg{animation-duration:3s}.landed .rigsvg .leg{animation:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes gallop{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes twinkle{from{opacity:.2}to{opacity:1}}
