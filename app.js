@@ -1,7 +1,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); }, R = window.SantaRoute;
   var map = L.map('map', { worldCopyJump: true, minZoom: 2, zoomControl: true }).setView([30, 20], 2);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap, &copy; CARTO', maxZoom: 8 }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 8 }).addTo(map);
   var icon = function (html, cls) { return L.divIcon({ html: html, className: cls || '', iconSize: [0, 0] }); };
   L.marker([R.HOME.lat, R.HOME.lng], { icon: icon('🏠', 'stop') }).bindTooltip(R.HOME.name).addTo(map);
   var path = L.polyline([[R.HOME.lat, R.HOME.lng]].concat(R.STOPS.map(function (s) { return [s.lat, s.lng]; })), { color: '#ffd166', weight: 2, dashArray: '6 8', opacity: 0.6 }).addTo(map);

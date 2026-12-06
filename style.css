@@ -23,3 +23,7 @@ code{background:#0b1a2e;padding:3px 7px;border-radius:6px;word-break:break-all;f
 label{display:block;margin:10px 0 4px;font-size:13px;color:#9db4d3}
 input{width:100%;font:inherit;color:#fff;background:#0b1a2e;border:1px solid #27466e;border-radius:10px;padding:9px 11px}
 .row{display:flex;gap:10px}.row>*{flex:1}.msg{min-height:20px;margin-top:8px;font-size:14px}.err{color:#ff8a80}.ok{color:#7ee787}
+
+/* free OpenStreetMap tiles, darkened to fit the night theme */
+.leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) brightness(.85) contrast(.9) saturate(.8)}
+.leaflet-container{background:#0b1a2e}
