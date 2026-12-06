@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santa Is Coming to Town</title>
+<meta name="description" content="Follow Santa around the world. Every stop is a random coin airdrop.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header><h1>🎅 Santa Is Coming to Town</h1><span class="badge" id="mode" hidden>DEMO</span><small id="clock"></small></header>
+<div class="wrap">
+  <div id="map"></div>
+  <aside>
+    <div class="card"><h2>Santa</h2><div class="big" id="where">Loading...</div><div class="mut" id="eta"></div></div>
+    <div class="card" id="coincard" hidden><h2>The coin</h2><div class="big" id="coinname"></div><div class="mut">Hold it to be in the draw. Each stop sends <b id="amt"></b> to one random holder.</div>
+      <p><code id="ca"></code></p><p><a class="btn alt" id="buy" href="#" target="_blank" rel="noopener noreferrer">Buy the coin</a></p><div class="mut"><b id="holders">0</b> holders in the draw</div></div>
+    <div class="card" id="idle"><h2>Not yet</h2><div>Santa hasn't left the workshop. Check back soon.</div></div>
+    <div class="card"><h2>Airdrops</h2><div class="feed" id="feed"><div class="mut">No drops yet.</div></div></div>
+    <p class="mut" id="fine">A coin can lose all of its value. Airdrops are random and not guaranteed. Nothing here is financial advice.</p>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/route.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

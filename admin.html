@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Santa Admin</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><h1>🎅 Santa Admin</h1><span class="badge" id="mode" hidden>DEMO</span><a href="/">View site</a></header>
+<div class="admin">
+  <div class="card"><h2>Sign in</h2><label for="tok">Admin password</label><input type="password" id="tok" autocomplete="off"><p><button class="btn" id="signin" type="button">Sign in</button></p><div class="msg" id="m0"></div></div>
+  <div id="panel" hidden>
+    <div class="card"><h2>1. The coin</h2>
+      <p class="mut">Demo mode: enter the coin's details. In the next version this page launches it on Raydium LaunchLab from your wallet.</p>
+      <label for="name">Name</label><input id="name" maxlength="32" placeholder="Santa Coin">
+      <div class="row"><div><label for="symbol">Ticker</label><input id="symbol" maxlength="10" placeholder="SANTA"></div><div><label for="mint">Mint address (optional)</label><input id="mint" maxlength="44"></div></div>
+      <label for="link">Buy link (optional, https)</label><input id="link" maxlength="300" placeholder="https://...">
+      <p><button class="btn alt" id="savecoin" type="button">Save coin</button></p><div class="msg" id="m1"></div></div>
+    <div class="card"><h2>2. Start Santa</h2>
+      <div class="row"><div><label for="delay">Takeoff in (sec)</label><input id="delay" value="10"></div><div><label for="leg">Flight per stop (sec)</label><input id="leg" value="20"></div><div><label for="dwell">Stay per stop (sec)</label><input id="dwell" value="10"></div></div>
+      <label for="amount">Airdrop per stop (shown on the site)</label><input id="amount" value="1,000,000" maxlength="30">
+      <p class="mut" id="est"></p>
+      <p><button class="btn" id="start" type="button">Start the run</button> <button class="btn" id="reset" type="button" style="background:#555">Reset everything</button></p><div class="msg" id="m2"></div></div>
+  </div>
+</div>
+<script src="/route.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>
