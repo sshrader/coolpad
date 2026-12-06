@@ -1,6 +1,8 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); }, R = window.SantaRoute;
-  var map = L.map('map', { worldCopyJump: true, minZoom: 2, zoomControl: true }).setView([30, 20], 2);
+  // The page must stay scrollable: on phones one finger scrolls the page (two fingers move the map), and the mouse wheel only zooms after a click.
+  var map = L.map('map', { worldCopyJump: true, minZoom: 2, zoomControl: true, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false }).setView([30, 20], 2);
+  map.on('click', function () { map.scrollWheelZoom.enable(); }); map.getContainer().addEventListener('mouseleave', function () { map.scrollWheelZoom.disable(); });
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 8 }).addTo(map);
   var icon = function (html, cls) { return L.divIcon({ html: html, className: cls || '', iconSize: [0, 0] }); };
   L.marker([R.HOME.lat, R.HOME.lng], { icon: icon('🏠', 'stop') }).bindTooltip(R.HOME.name).addTo(map);
