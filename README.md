@@ -35,3 +35,12 @@ A Christmas coin run. An admin page sets up the coin, the public page shows Sant
 1. Run the devnet launch end to end (the launch code is ported from SpamPad but has not been bundled or run here yet).
 2. Read real holders of the coin and pay each stop's winner from a Santa wallet. Pick winners with a public random value (a recent blockhash) so anyone can check the draw.
 3. Mainnet, after a devnet run.
+
+## pump.fun and charity fees
+
+The admin page can launch on **pump.fun** (default) or Raydium LaunchLab. On pump.fun you can add a creator fee split: a chosen share (1 to 99%) of the coin's creator fees goes to a charity's Solana wallet, the rest to the launcher. The split is set in the launch transaction and shown on the public page. **Lock the charity split** (button after launch) permanently revokes the fee-sharing authority.
+
+- Copy the charity wallet only from the charity's official donation page and confirm it with them. Never use an address from a third party.
+- Fees wait in the coin's fee vault until someone pays out (`payOutPumpFees`); a payout UI is not built yet.
+- Not yet tested end to end: pump.fun may only exist on mainnet (needs real SOL), and the bundle needs `npm install` + `npm run build` on Railway first.
+- Charity fundraising has legal and tax rules in many places; make only claims that are true.

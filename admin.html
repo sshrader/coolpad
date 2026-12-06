@@ -16,8 +16,13 @@
       <div class="row"><div><label for="lsymbol">Ticker</label><input id="lsymbol" maxlength="10" placeholder="SANTA"></div><div><label for="lbuy">Your first buy (SOL)</label><input id="lbuy" value="0.1" inputmode="decimal"></div></div>
       <label for="limg">Coin image (PNG, JPG or WebP)</label><input type="file" id="limg" accept="image/png,image/jpeg,image/webp"> <img id="lthumb" alt="" style="width:64px;height:64px;border-radius:12px;margin-top:8px;display:none">
       <label for="ldesc">Description (optional)</label><input id="ldesc" maxlength="500">
+      <label for="lvenue">Launch on</label><select id="lvenue"><option value="pump">pump.fun (creator fees can go to a charity)</option><option value="launchlab">Raydium LaunchLab</option></select>
+      <div id="charitybox"><label for="cname">Charity name (shown on the site)</label><input id="cname" maxlength="60" placeholder="e.g. a children's charity">
+        <div class="row"><div><label for="cwallet">Charity Solana wallet</label><input id="cwallet" maxlength="44" placeholder="From the charity's own donation page"></div><div><label for="cpct">Share of creator fees (%)</label><input id="cpct" value="50" inputmode="numeric"></div></div>
+        <label for="curl">Charity donation page (https)</label><input id="curl" maxlength="300">
+        <p class="mut">Leave the wallet empty for no charity split. Copy the address from the charity's official page only, and confirm it with them. The rest of the creator fees go to your wallet. Locking the split afterwards is permanent.</p></div>
       <p class="mut" id="lfine">The wallet pays the network fees and the first buy, and approves the launch. This server never sees your keys.</p>
-      <p><button class="btn" id="launch" type="button">Launch on Raydium LaunchLab</button></p><div class="log" id="llog"></div><div class="msg" id="m1"></div>
+      <p><button class="btn" id="launch" type="button">Launch coin</button> <button class="btn alt" id="lock" type="button" hidden>Lock the charity split (permanent)</button></p><div class="log" id="llog"></div><div class="msg" id="m1"></div>
       <details><summary class="mut">Or use a coin that already exists</summary>
         <label for="name">Name</label><input id="name" maxlength="32"><div class="row"><div><label for="symbol">Ticker</label><input id="symbol" maxlength="10"></div><div><label for="mint">Mint address</label><input id="mint" maxlength="44"></div></div>
         <label for="link">Buy link (https)</label><input id="link" maxlength="300"><p><button class="btn alt" id="savecoin" type="button">Save coin</button></p><div class="msg" id="m1b"></div></details></div>

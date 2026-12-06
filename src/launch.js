@@ -210,3 +210,5 @@ export async function createPlatform({ cluster, programId, wallet, user, web, im
   await signAndSend(step, conn, cfg, wallet, userKey, transaction, 'platform setup');
   return platformId.toBase58();
 }
+
+export { launchPumpBatch, addPumpSplit, lockPumpSplit, pumpCoinFees, payOutPumpFees, shareholdersFor } from './pump.js';

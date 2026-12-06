@@ -7,6 +7,7 @@ const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const CLUSTER = process.env.CLUSTER === 'mainnet' ? 'mainnet' : 'devnet'; // the network the coin is launched on
+const PUMP_PROGRAM = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const PROGRAMS = { mainnet: 'LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj', devnet: 'DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6' };
 // Raydium's own LaunchLab platform, used until you make your own on /admin and set PLATFORM_ID.
 const RAYDIUM_PLATFORM = { mainnet: '4Bu96XjU84XjPDSpveTVf6LYGCkfW5FK7SNkREWcEfV4', devnet: '2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a' };
@@ -84,7 +85,7 @@ function baseUrl(req) {
 }
 function launchConfig() {
   const own = String(process.env.PLATFORM_ID || '').trim();
-  return { cluster: CLUSTER, program: PROGRAMS[CLUSTER], platformId: B58_RE.test(own) ? own : RAYDIUM_PLATFORM[CLUSTER], ownPlatform: B58_RE.test(own), proxy: !!rpcFor(CLUSTER) && (CLUSTER === 'mainnet' || !!urlEnv('DEVNET_RPC_URL')), maxBuy: 10 };
+  return { cluster: CLUSTER, program: PROGRAMS[CLUSTER], pumpProgram: PUMP_PROGRAM, platformId: B58_RE.test(own) ? own : RAYDIUM_PLATFORM[CLUSTER], ownPlatform: B58_RE.test(own), proxy: !!rpcFor(CLUSTER) && (CLUSTER === 'mainnet' || !!urlEnv('DEVNET_RPC_URL')), maxBuy: 10 };
 }
 // Forwards one JSON-RPC call to this site's RPC, so a private RPC address never reaches the browser.
 async function rpcProxy(req, res, cluster) {
@@ -124,9 +125,13 @@ async function launched(req, res, b) {
   }
   if (!tx || tx.meta.err) return send(res, 400, { error: 'That launch transaction was not found or it failed.' });
   const keys = tx.transaction.message.accountKeys.concat((tx.meta.loadedAddresses || {}).writable || [], (tx.meta.loadedAddresses || {}).readonly || []);
-  if (!keys.includes(mint) || !keys.includes(PROGRAMS[CLUSTER])) return send(res, 400, { error: 'That transaction is not a LaunchLab launch of this coin.' });
-  const link = CLUSTER === 'mainnet' ? 'https://raydium.io/launchpad/token/?mint=' + mint : 'https://explorer.solana.com/address/' + mint + '?cluster=devnet';
-  state.coin = { name: clean(b.name, 32), symbol: clean(b.symbol, 10).replace(/^\$/, ''), mint, image: /^https:\/\//.test(b.image || '') ? clean(b.image, 300) : '', link, signature: sig, cluster: CLUSTER, createdAt: Date.now() };
+  const pump = b.venue === 'pump';
+  if (!keys.includes(mint) || !keys.includes(pump ? PUMP_PROGRAM : PROGRAMS[CLUSTER])) return send(res, 400, { error: 'That transaction is not a ' + (pump ? 'pump.fun' : 'LaunchLab') + ' launch of this coin.' });
+  const ch = b.charity && typeof b.charity === 'object' ? b.charity : null;
+  const charity = ch && B58_RE.test(String(ch.wallet || '')) && Number.isInteger(ch.bps) && ch.bps >= 100 && ch.bps <= 9900
+    ? { name: clean(ch.name, 60), wallet: ch.wallet, bps: ch.bps, url: /^https:\/\//.test(ch.url || '') ? clean(ch.url, 300) : '', locked: !!ch.locked } : null;
+  const link = pump ? (CLUSTER === 'mainnet' ? 'https://pump.fun/coin/' + mint : 'https://explorer.solana.com/address/' + mint + '?cluster=devnet') : CLUSTER === 'mainnet' ? 'https://raydium.io/launchpad/token/?mint=' + mint : 'https://explorer.solana.com/address/' + mint + '?cluster=devnet';
+  state.coin = { name: clean(b.name, 32), symbol: clean(b.symbol, 10).replace(/^\$/, ''), mint, image: /^https:\/\//.test(b.image || '') ? clean(b.image, 300) : '', link, signature: sig, venue: pump ? 'pump' : 'launchlab', charity, cluster: CLUSTER, createdAt: Date.now() };
   save(); send(res, 200, publicState());
 }
 
@@ -214,6 +219,7 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/admin/check') return send(res, 200, { ok: true, mode: MODE });
       if (p === '/api/admin/metadata') return await metadata(req, res, b);
       if (p === '/api/admin/launched') return await launched(req, res, b);
+      if (p === '/api/admin/locked') { if (!state.coin || !state.coin.charity) return send(res, 400, { error: 'No charity split on this coin.' }); state.coin.charity.locked = true; save(); return send(res, 200, publicState()); }
       if (p === '/api/admin/coin') {
         const name = clean(b.name, 32), symbol = clean(b.symbol, 10).replace(/^\$/, ''), mint = clean(b.mint, 44), image = clean(b.image, 300), link = clean(b.link, 300);
         if (!name || !/^[A-Za-z0-9]{1,10}$/.test(symbol)) return send(res, 400, { error: 'Give the coin a name and a ticker of 1 to 10 letters or digits.' });

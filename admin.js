@@ -48,12 +48,30 @@
     if (cfg.cluster === 'mainnet' && !confirm('This launches a real coin on MAINNET and spends real SOL (' + buy + ' SOL plus fees). Continue?')) return;
     btn.disabled = true; say('m1', ''); var step = stepper($('llog'));
     try {
+      var venue = $('lvenue').value, cw = $('cwallet').value.trim(), charity = null;
+      if (venue === 'pump' && cw) {
+        var pct = +$('cpct').value; if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(cw) || cw === pubkey || !(pct >= 1 && pct <= 99) || pct !== Math.floor(pct)) throw new Error('Check the charity wallet (it must differ from your wallet) and use a whole-number share from 1 to 99.');
+        charity = { name: $('cname').value.trim(), wallet: cw, bps: pct * 100, url: $('curl').value.trim() };
+        if (!confirm('Send ' + pct + '% of this coin\'s creator fees to ' + (charity.name || 'the charity') + ' at ' + cw + '? Check the address against the charity\'s official page.')) throw new Error('Cancelled.');
+      }
       var d = step('Saving the coin details'), md = await api('/api/admin/metadata', { logo: logo, name: name, symbol: symbol, description: $('ldesc').value }); d('ok', 'saved');
-      var res = await L.launchBatch({ venue: 'launchlab', cluster: cfg.cluster, wallet: phantom(), user: pubkey, programId: cfg.program, platformId: cfg.platformId, coins: [{ id: '1', name: name, symbol: symbol, uri: md.uri, buySol: +buy }] }, step);
+      var coin = { id: '1', name: name, symbol: symbol, uri: md.uri, buySol: +buy };
+      var res = venue === 'pump'
+        ? await L.launchPumpBatch({ cluster: cfg.cluster, wallet: phantom(), user: pubkey, platform: charity ? { wallet: charity.wallet, bps: charity.bps } : null, coins: [coin] }, step)
+        : await L.launchBatch({ venue: 'launchlab', cluster: cfg.cluster, wallet: phantom(), user: pubkey, programId: cfg.program, platformId: cfg.platformId, coins: [coin] }, step);
       var r = res[0]; if (!r.ok) throw new Error(r.error || 'The launch did not go through.');
-      var d2 = step('Listing the coin on the site'); await api('/api/admin/launched', { mint: r.mint, signature: r.signature, name: name, symbol: symbol, image: md.image }); d2('ok', r.mint);
+      if (charity && r.splitError) { try { var sp = step('Retrying the charity split'); await L.addPumpSplit({ cluster: cfg.cluster, wallet: phantom(), user: pubkey, platform: { wallet: charity.wallet, bps: charity.bps }, mint: r.mint }, sp); r.splitError = ''; } catch (e2) { charity = null; r.buyError = (r.buyError || '') + ' The charity split is NOT set: ' + (e2.message || e2); } }
+      var d2 = step('Listing the coin on the site'); await api('/api/admin/launched', { mint: r.mint, signature: r.signature, name: name, symbol: symbol, image: md.image, venue: venue, charity: charity }); d2('ok', r.mint);
+      lastMint = r.mint; $('lock').hidden = !charity;
       say('m1', 'Launched! The coin is now on the site.' + (r.buyError ? ' Note: your first buy failed: ' + r.buyError : ''), true);
     } catch (e) { say('m1', e.message || String(e)); } finally { btn.disabled = false; }
+  };
+  var lastMint = '';
+  $('lvenue').onchange = function () { $('charitybox').hidden = this.value !== 'pump'; };
+  $('lock').onclick = async function () {
+    var L = window.CoolPadLaunch; if (!L || !lastMint || !pubkey) { say('m1', 'Connect Phantom first (this works right after a launch).'); return; }
+    if (!confirm('Lock the charity split? Nobody, including you, can change who gets the creator fees afterwards.')) return;
+    try { await L.lockPumpSplit({ cluster: cfg.cluster, wallet: phantom(), user: pubkey, mint: lastMint }, stepper($('llog'))); await api('/api/admin/locked'); say('m1', 'The charity split is locked.', true); $('lock').hidden = true; } catch (e) { say('m1', e.message || String(e)); }
   };
   $('start').onclick = function () { api('/api/admin/start', { delaySec: $('delay').value, legSec: $('leg').value, dwellSec: $('dwell').value, amount: $('amount').value }).then(function () { say('m2', 'Santa is on his way. Open the site to watch.', true); }).catch(function (e) { say('m2', e.message); }); };
   $('reset').onclick = function () { if (!confirm('Clear the coin and the run?')) return; api('/api/admin/reset').then(function () { say('m2', 'Reset.', true); }).catch(function (e) { say('m2', e.message); }); };
