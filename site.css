@@ -1,0 +1,55 @@
+:root{--bg:#000;--panel:#0b0b0d;--line:#1f1f23;--mut:#8b8b93;--txt:#f5f5f7;--gold:#ffd166}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}code{background:#151518;border:1px solid var(--line);padding:3px 7px;border-radius:7px;word-break:break-all;font:12px ui-monospace,monospace}
+.mut{color:var(--mut);font-size:13px}.big{font-size:20px;font-weight:700;margin-bottom:4px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.7}
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;padding:6px 10px 18px;white-space:nowrap}.logo{font-size:22px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:#c8c8cf;text-decoration:none;font-weight:500}
+.nav a:hover,.nav a.on{background:#17171a;color:#fff}.grow{flex:1}
+.pill{align-self:flex-start;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 11px/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--gold)}
+main{padding:34px 32px 60px;max-width:1160px;width:100%;margin:0 auto}
+.hero{text-align:center;padding:10px 0 8px}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.05;margin:0 0 12px;letter-spacing:-.025em;font-weight:700}
+.lead{max-width:560px;margin:0 auto 16px;color:#b4b4bc;font-size:16px}
+.status{display:inline-flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;margin-bottom:16px}
+.status b{font-weight:600}.dot{color:var(--mut)}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;border:0;border-radius:999px;padding:12px 22px;font:600 15px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.btn.white{background:#fff;color:#000}.btn.ghost{background:#151518;color:#fff;border:1px solid var(--line)}.btn.sm{padding:9px 15px;font-size:13px}
+.btn:hover{filter:brightness(.92)}.btn:disabled{opacity:.5}
+.mapcard{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);margin:22px 0 14px}
+#map{height:clamp(340px,58vh,560px);background:#0b1a2e}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel);font-size:14px}
+.step small{display:block;font:600 12px ui-monospace,monospace;color:var(--gold);margin-bottom:4px;letter-spacing:.04em}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;scroll-margin-top:16px}
+.card h2{font:600 11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.card p{margin:12px 0}
+input{width:100%;font:inherit;color:#fff;background:#000;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.feed div{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.feed div:last-child{border:0}.feed b{color:var(--gold)}
+.fine{margin-top:18px;text-align:center}
+/* map markers */
+.leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) brightness(.85) contrast(.9) saturate(.8)}
+.leaflet-container{background:#0b1a2e}
+.stop{font-size:18px;transform:translate(-50%,-50%)}.stop.todo{opacity:.6}
+/* Santa's sleigh and reindeer */
+.rig{position:absolute;width:150px;transform:translate(-50%,-62%);pointer-events:none}
+.rig .flip{transition:transform .4s}.rigsvg{width:150px;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));animation:bob 1.4s ease-in-out infinite}
+.rigsvg .leg{transform-box:fill-box;transform-origin:50% 0;animation:gallop .45s ease-in-out infinite alternate}
+.rigsvg .l2,.rigsvg .l3{animation-delay:-.22s}.rigsvg .d2 .leg{animation-duration:.5s}
+.rigsvg .sparkle circle{animation:twinkle 1s ease-in-out infinite alternate}.rigsvg .sparkle circle:nth-child(2){animation-delay:-.4s}.rigsvg .sparkle circle:nth-child(3){animation-delay:-.7s}
+.landed .rigsvg{animation-duration:3s}.landed .rigsvg .leg{animation:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes gallop{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes twinkle{from{opacity:.2}to{opacity:1}}
+@media(max-width:1000px){.grid3{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){
+  .app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;overflow-x:auto;gap:8px}
+  .brand{padding:0 8px 0 0}.nav{flex-direction:row}.nav a{padding:8px 10px;white-space:nowrap}.grow{display:none}
+  main{padding:20px 14px 40px}#map{height:42vh;min-height:260px}
+}

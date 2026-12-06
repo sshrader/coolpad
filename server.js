@@ -49,7 +49,7 @@ setInterval(tickRun, 500).unref();
 /* ---------- http ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 const DIST_LAUNCH = path.join(__dirname, 'dist', 'launch.js');
-const STATIC = { '/': 'index.html', '/admin': 'admin.html', '/app.js': 'app.js', '/admin.js': 'admin.js', '/style.css': 'style.css', '/route.js': 'route.js' };
+const STATIC = { '/': 'index.html', '/admin': 'admin.html', '/app.js': 'app.js', '/admin.js': 'admin.js', '/style.css': 'style.css', '/site.css': 'site.css', '/route.js': 'route.js' };
 const SEC = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY' };
 function send(res, code, body, headers) {
   const isStr = typeof body === 'string';

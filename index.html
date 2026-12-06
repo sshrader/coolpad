@@ -4,29 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Santa Is Coming to Town</title>
-<meta name="description" content="Follow Santa around the world. Every stop is a random coin airdrop.">
+<meta name="description" content="Follow Santa's sleigh around the world. Hold the coin, drop a pin, and get in the draw at every stop.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
 <canvas id="snow"></canvas>
-<header><h1>🎅 Santa Is Coming to Town</h1><span class="badge" id="mode" hidden>DEMO</span><small id="clock"></small></header>
-<div class="wrap">
-  <div id="map"></div>
-  <aside>
-    <div class="card"><h2>Santa</h2><div class="big" id="where">Loading...</div><div class="mut" id="eta"></div></div>
-    <div class="card" id="coincard" hidden><h2>The coin</h2><div class="big" id="coinname"></div><div class="mut">Hold it to be in the draw. Each stop sends <b id="amt"></b> to one random holder.</div>
-      <p><code id="ca"></code></p><p><a class="btn alt" id="buy" href="#" target="_blank" rel="noopener noreferrer">Buy the coin</a></p><div class="mut"><b id="holders">0</b> holders in the draw</div></div>
-    <div class="card" id="idle"><h2>Not yet</h2><div>Santa hasn't left the workshop. Check back soon.</div></div>
-    <div class="card" id="pincard"><h2>Put yourself on the map</h2>
-      <div class="mut">Holders can show their area. Only the middle of your ZIP area (about 10 km) and your state are shown, next to a shortened wallet address. Your ZIP code is not kept. Remove your pin any time.</div>
-      <p><button class="btn alt" id="pwallet" type="button">Connect wallet</button> <span class="mut" id="pwho"></span></p>
-      <div id="pform" hidden><input id="pzip" inputmode="numeric" maxlength="5" placeholder="US ZIP code" style="width:100%;padding:9px;border-radius:10px;border:1px solid #27466e;background:#0b1a2e;color:#fff;font:inherit">
-        <p><button class="btn" id="padd" type="button">Sign and add my pin</button> <button class="btn" id="prem" type="button" style="background:#555">Remove my pin</button></p></div>
-      <div class="mut" id="pmsg"></div><div class="mut"><b id="pcount">0</b> holders on the map</div></div>
-    <div class="card"><h2>Airdrops</h2><div class="feed" id="feed"><div class="mut">No drops yet.</div></div></div>
-    <p class="mut" id="fine">A coin can lose all of its value. Airdrops are random and not guaranteed. Nothing here is financial advice.</p>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">🎅</span><span>Santa Run</span></div>
+    <nav class="nav">
+      <a href="#top" class="on"><span>🧭</span>Follow Santa</a>
+      <a href="#coin"><span>🪙</span>The coin</a>
+      <a href="#holders-card"><span>📍</span>Holders</a>
+      <a href="#drops"><span>🎁</span>Airdrops</a>
+    </nav>
+    <div class="grow"></div>
+    <span class="pill" id="mode" hidden>DEMO</span>
   </aside>
+  <main>
+    <section class="hero" id="top">
+      <h1>Santa is coming to town.</h1>
+      <p class="lead">Follow the sleigh around the world. Hold the coin, drop a pin, and get in the draw at every stop.</p>
+      <div class="status"><span>🛷</span><b id="where">Loading...</b><span class="dot">·</span><span id="eta" class="mut"></span></div>
+      <div class="cta"><a class="btn white" id="buy" href="#" target="_blank" rel="noopener noreferrer" hidden>Buy the coin</a><a class="btn ghost" href="#holders-card">Put me on the map</a></div>
+    </section>
+    <section class="mapcard"><div id="map"></div></section>
+    <section class="steps">
+      <div class="step"><small>01 Launch</small><div>The coin goes live on Raydium LaunchLab.</div></div>
+      <div class="step"><small>02 Hold</small><div>Holders are in the draw at every stop.</div></div>
+      <div class="step"><small>03 Pin</small><div>Sign with your wallet and add your area.</div></div>
+      <div class="step"><small>04 Drop</small><div>Santa lands and one holder gets a gift.</div></div>
+    </section>
+    <section class="grid3">
+      <div class="card" id="coin"><h2>The coin</h2>
+        <div id="coincard" hidden><div class="big" id="coinname"></div><div class="mut">Hold it to be in the draw. Each stop sends <b id="amt"></b> to one random holder.</div>
+          <p><code id="ca"></code></p><div class="mut"><b id="holders">0</b> holders in the draw</div></div>
+        <div id="idle"><div class="mut">Santa hasn't left the workshop. Check back soon.</div></div></div>
+      <div class="card" id="holders-card"><h2 id="holders-anchor">Holders on the map</h2>
+        <div class="mut">Show your area. Only the middle of your ZIP area (about 10 km) and your state are shown, next to a shortened wallet address. Your ZIP code is not kept. Remove your pin any time.</div>
+        <p><button class="btn white sm" id="pwallet" type="button">Connect wallet</button> <span class="mut" id="pwho"></span></p>
+        <div id="pform" hidden><input id="pzip" inputmode="numeric" maxlength="5" placeholder="US ZIP code">
+          <p><button class="btn white sm" id="padd" type="button">Sign and add my pin</button> <button class="btn ghost sm" id="prem" type="button">Remove my pin</button></p></div>
+        <div class="mut" id="pmsg"></div><div class="mut"><b id="pcount">0</b> holders on the map</div></div>
+      <div class="card" id="drops"><h2>Airdrops</h2><div class="feed" id="feed"><div class="mut">No drops yet.</div></div></div>
+    </section>
+    <p class="fine mut">A coin can lose all of its value. Airdrops are random and not guaranteed. Nothing here is financial advice.</p>
+    <span id="clock" hidden></span>
+  </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/route.js"></script>

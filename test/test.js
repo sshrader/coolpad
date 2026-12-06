@@ -14,7 +14,7 @@ let failed = 0; const check = (n, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') 
   await new Promise((ok) => zipServer.listen(0, '127.0.0.1', ok)); process.env.ZIP_API = 'http://127.0.0.1:' + zipServer.address().port + '/us/';
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); const base = 'http://127.0.0.1:' + server.address().port;
   const post = (p, b, t) => fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Token': t === undefined ? 'secret-token-123' : t }, body: JSON.stringify(b || {}) });
-  for (const p of ['/', '/admin', '/app.js', '/admin.js', '/style.css', '/route.js', '/api/state', '/api/health']) check('serves ' + p, (await fetch(base + p)).status === 200);
+  for (const p of ['/', '/admin', '/app.js', '/admin.js', '/style.css', '/site.css', '/route.js', '/api/state', '/api/health']) check('serves ' + p, (await fetch(base + p)).status === 200);
   check('admin refuses a wrong password', (await post('/api/admin/check', {}, 'nope')).status === 401);
   check('admin refuses no password', (await post('/api/admin/coin', {}, '')).status === 401);
   check('start needs a coin first', (await post('/api/admin/start', {})).status === 400);
