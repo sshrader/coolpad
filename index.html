@@ -18,6 +18,12 @@
     <div class="card" id="coincard" hidden><h2>The coin</h2><div class="big" id="coinname"></div><div class="mut">Hold it to be in the draw. Each stop sends <b id="amt"></b> to one random holder.</div>
       <p><code id="ca"></code></p><p><a class="btn alt" id="buy" href="#" target="_blank" rel="noopener noreferrer">Buy the coin</a></p><div class="mut"><b id="holders">0</b> holders in the draw</div></div>
     <div class="card" id="idle"><h2>Not yet</h2><div>Santa hasn't left the workshop. Check back soon.</div></div>
+    <div class="card" id="pincard"><h2>Put yourself on the map</h2>
+      <div class="mut">Holders can show their area. Only the middle of your ZIP area (about 10 km) and your state are shown, next to a shortened wallet address. Your ZIP code is not kept. Remove your pin any time.</div>
+      <p><button class="btn alt" id="pwallet" type="button">Connect wallet</button> <span class="mut" id="pwho"></span></p>
+      <div id="pform" hidden><input id="pzip" inputmode="numeric" maxlength="5" placeholder="US ZIP code" style="width:100%;padding:9px;border-radius:10px;border:1px solid #27466e;background:#0b1a2e;color:#fff;font:inherit">
+        <p><button class="btn" id="padd" type="button">Sign and add my pin</button> <button class="btn" id="prem" type="button" style="background:#555">Remove my pin</button></p></div>
+      <div class="mut" id="pmsg"></div><div class="mut"><b id="pcount">0</b> holders on the map</div></div>
     <div class="card"><h2>Airdrops</h2><div class="feed" id="feed"><div class="mut">No drops yet.</div></div></div>
     <p class="mut" id="fine">A coin can lose all of its value. Airdrops are random and not guaranteed. Nothing here is financial advice.</p>
   </aside>

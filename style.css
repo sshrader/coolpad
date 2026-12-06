@@ -27,3 +27,5 @@ input{width:100%;font:inherit;color:#fff;background:#0b1a2e;border:1px solid #27
 /* free OpenStreetMap tiles, darkened to fit the night theme */
 .leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) brightness(.85) contrast(.9) saturate(.8)}
 .leaflet-container{background:#0b1a2e}
+
+.log div{font-size:13px;padding:2px 0}.log .ok{color:#7ee787}.log .err{color:#ff8a80}.log .warn{color:#ffd166}details{margin-top:12px}

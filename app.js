@@ -46,6 +46,33 @@
   requestAnimationFrame(frame);
   $('clock').textContent = '';
 
+  /* ---------- holder pins ---------- */
+  var pinLayer = L.layerGroup().addTo(map), me = '';
+  function pmsg(t, ok) { var m = $('pmsg'); m.textContent = t || ''; m.style.color = ok ? '#7ee787' : '#ff8a80'; }
+  function drawPins(list) {
+    pinLayer.clearLayers(); $('pcount').textContent = list.length;
+    list.forEach(function (p) { L.circleMarker([p.lat, p.lng], { radius: 6, color: '#fff', weight: 2, fillColor: '#d62828', fillOpacity: 1 }).bindTooltip(p.who + (p.st ? ', ' + p.st : '')).addTo(pinLayer); });
+  }
+  function loadPins() { fetch('/api/pins').then(function (r) { return r.json(); }).then(function (j) { drawPins(j.pins || []); }).catch(function () {}); }
+  loadPins(); setInterval(loadPins, 10000);
+  function phantom() { var p = window.phantom && window.phantom.solana; return p && p.isPhantom ? p : (window.solana && window.solana.isPhantom ? window.solana : null); }
+  function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+  $('pwallet').onclick = function () {
+    var p = phantom(); if (!p) { pmsg('Phantom was not found in this browser.'); return; }
+    p.connect().then(function (r) { me = r.publicKey.toString(); $('pwho').textContent = short(me); $('pform').hidden = false; pmsg(''); }).catch(function () { pmsg('The connection was declined.'); });
+  };
+  function signedPin(action, extra) {
+    var p = phantom(); if (!p || !me) { pmsg('Connect your wallet first.'); return; }
+    fetch('/api/pin/challenge?wallet=' + encodeURIComponent(me) + '&action=' + action).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j; }); })
+      .then(function (c) { return p.signMessage(new TextEncoder().encode(c.message), 'utf8').then(function (s) { return { c: c, sig: s.signature }; }); })
+      .then(function (x) { return fetch('/api/pin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ wallet: me, nonce: x.c.nonce, signature: b64(x.sig) }, extra)) }); })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }); })
+      .then(function (j) { drawPins(j.pins || []); pmsg(action === 'add' ? 'You are on the map.' : 'Your pin is removed.', true); })
+      .catch(function (e) { pmsg(e && e.code === 4001 ? 'You declined the request.' : (e.message || 'Something went wrong.')); });
+  }
+  $('padd').onclick = function () { signedPin('add', { zip: $('pzip').value.trim() }); };
+  $('prem').onclick = function () { signedPin('remove', {}); };
+
   /* snow */
   var c = $('snow'), x = c.getContext('2d'), flakes = [];
   function size() { c.width = innerWidth; c.height = innerHeight; } addEventListener('resize', size); size();
