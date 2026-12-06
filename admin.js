@@ -19,7 +19,13 @@
     cfg = c; window.CP_DEVNET_PROXY = !!c.proxy && c.cluster === 'devnet';
     $('net').textContent = 'Network: Solana ' + (c.cluster === 'mainnet' ? 'MAINNET (real SOL)' : 'devnet (free test SOL)') + '. Platform: ' + (c.ownPlatform ? 'your own' : "Raydium's default (no platform fee for you)") + '.';
   });
-  $('wallet').onclick = function () { var p = phantom(); if (!p) { say('m1', 'Phantom was not found in this browser.'); return; } p.connect().then(function (r) { pubkey = r.publicKey.toString(); $('wlabel').textContent = pubkey.slice(0, 4) + '...' + pubkey.slice(-4); say('m1', ''); }).catch(function () { say('m1', 'The connection was declined.'); }); };
+  function wnote(t, ok) { var w = $('wlabel'); w.textContent = t; w.style.color = ok ? '#7ee787' : '#ff8a80'; }
+  $('wallet').onclick = function () {
+    var p = phantom();
+    if (!p) { wnote('Phantom was not found in this browser. Open this page in Chrome, Brave or Edge with the Phantom extension installed and unlocked (phantom.app), not in an embedded or preview browser.'); return; }
+    wnote('Check Phantom: approve the connection request...', true);
+    p.connect().then(function (r) { pubkey = r.publicKey.toString(); wnote('Connected: ' + pubkey.slice(0, 4) + '...' + pubkey.slice(-4), true); }).catch(function (e) { wnote(e && e.code === 4001 ? 'The connection was declined.' : 'Could not connect: ' + ((e && e.message) || 'unknown error') + '. Unlock Phantom and try again.'); });
+  };
   $('limg').onchange = function () {
     var f = this.files && this.files[0]; logo = null; $('lthumb').style.display = 'none'; if (!f) return;
     if (f.size > 8 * 1024 * 1024) { say('m1', 'That image is over 8 MB.'); return; }

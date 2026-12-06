@@ -58,7 +58,8 @@
   function phantom() { var p = window.phantom && window.phantom.solana; return p && p.isPhantom ? p : (window.solana && window.solana.isPhantom ? window.solana : null); }
   function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
   $('pwallet').onclick = function () {
-    var p = phantom(); if (!p) { pmsg('Phantom was not found in this browser.'); return; }
+    var p = phantom(); if (!p) { pmsg('Phantom was not found. Open this page in a browser with the Phantom extension installed and unlocked.'); return; }
+    pmsg('Check Phantom: approve the connection request...', true);
     p.connect().then(function (r) { me = r.publicKey.toString(); $('pwho').textContent = short(me); $('pform').hidden = false; pmsg(''); }).catch(function () { pmsg('The connection was declined.'); });
   };
   function signedPin(action, extra) {
