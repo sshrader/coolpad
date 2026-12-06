@@ -49,6 +49,19 @@ let failed = 0; const check = (n, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') 
   const post1 = () => fetch(base + '/api/pin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wallet, nonce: nonce1.nonce, signature: sig1, zip: '60601' }) });
   await post1(); check('a signature cannot be used twice', (await post1()).status === 401);
   check('a pin can be removed', (await (await pinCall('remove')).json()).pins.length === 0);
+  // the coin image path: a real 128x128 PNG of noise (about 65 KB once encoded), sent the way the admin page sends it
+  const zlib = require('zlib'), crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]), c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const ih = Buffer.alloc(13); ih.writeUInt32BE(128, 0); ih.writeUInt32BE(128, 4); ih[8] = 8; ih[9] = 2;
+  const raw = crypto.randomBytes(128 * (1 + 128 * 3)), png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+  const bigPad = 'data:image/png;base64,' + png.toString('base64');
+  const md = await post('/api/admin/metadata', { logo: bigPad, name: 'Santa Coin', symbol: 'SANTA', description: 'ho ho' });
+  const mdj = await md.json();
+  check('coin details save (the image is bigger than a normal request)', md.status === 201 && /\/metadata\/[a-f0-9]{16}\.json$/.test(mdj.uri));
+  check('the saved details are public', (await fetch(mdj.uri.replace(/^https?:\/\/[^/]+/, base))).status === 200 && (await fetch(mdj.image.replace(/^https?:\/\/[^/]+/, base))).status === 200);
+  check('a huge body is still refused', (await post('/api/admin/coin', { name: 'x'.repeat(40000), symbol: 'X' })).status === 413);
+  check('a launch with a bad mint is refused (and does not hang)', (await post('/api/admin/launched', { mint: 'nope', signature: 'nope' })).status === 400);
   check('reset clears the run', (await (await post('/api/admin/reset', {})).json()).status === 'idle');
   server.close(); zipServer.close(); setTimeout(() => process.exit(failed ? 1 : 0), 100);
 })();

@@ -100,8 +100,7 @@ async function rpcProxy(req, res, cluster) {
   } catch (e) { send(res, 502, { error: 'The RPC did not answer.' }); }
 }
 // The coin's image and token details, saved on this server so the launch can point at them.
-async function metadata(req, res) {
-  const b = await body(req, res, 1.8 * 1024 * 1024); if (!b) return;
+async function metadata(req, res, b) {
   const m = /^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/.exec(String(b.logo || '')), logo = m ? Buffer.from(m[1], 'base64') : null;
   if (!logo || logo.length < 100 || logo.length > 1.3 * 1024 * 1024 || logo.subarray(0, 4).toString('hex') !== '89504e47') return send(res, 400, { error: 'The coin image must be a PNG under 1 MB.' });
   const iw = logo.readUInt32BE(16), ih = logo.readUInt32BE(20);
@@ -114,8 +113,7 @@ async function metadata(req, res) {
   send(res, 201, { uri: base + '/metadata/' + id + '.json', image: base + '/images/' + id + '.png' });
 }
 // After the wallet launched the coin: read the transaction from the chain before putting the coin on the site.
-async function launched(req, res) {
-  const b = await body(req, res); if (!b) return;
+async function launched(req, res, b) {
   const mint = clean(b.mint, 44), sig = clean(b.signature, 100), target = rpcFor(CLUSTER);
   if (!B58_RE.test(mint) || !/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(sig)) return send(res, 400, { error: 'Missing the coin address or the launch signature.' });
   if (!target) return send(res, 503, { error: 'Set RPC_URL so the server can check the launch.' });
@@ -212,10 +210,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/launch-config') return send(res, 200, launchConfig());
     if (req.method === 'POST' && p.startsWith('/api/admin/')) {
       if (!authed(req, res)) return;
-      const b = await body(req, res); if (!b) return;
+      const b = await body(req, res, p === '/api/admin/metadata' ? 2 * 1024 * 1024 : 20000); if (!b) return;
       if (p === '/api/admin/check') return send(res, 200, { ok: true, mode: MODE });
-      if (p === '/api/admin/metadata') return await metadata(req, res);
-      if (p === '/api/admin/launched') return await launched(req, res);
+      if (p === '/api/admin/metadata') return await metadata(req, res, b);
+      if (p === '/api/admin/launched') return await launched(req, res, b);
       if (p === '/api/admin/coin') {
         const name = clean(b.name, 32), symbol = clean(b.symbol, 10).replace(/^\$/, ''), mint = clean(b.mint, 44), image = clean(b.image, 300), link = clean(b.link, 300);
         if (!name || !/^[A-Za-z0-9]{1,10}$/.test(symbol)) return send(res, 400, { error: 'Give the coin a name and a ticker of 1 to 10 letters or digits.' });
