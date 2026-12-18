@@ -36,6 +36,13 @@
     im.onerror = function () { say('m1', 'That file could not be read as an image.'); }; im.src = u;
   };
   function stepper(box) { return function (t) { var d = document.createElement('div'); d.textContent = t + '...'; box.appendChild(d); return function (st, detail, href) { d.className = st === 'run' ? '' : st; d.textContent = t + (detail ? ': ' + detail : ''); if (href && /^https:\/\//.test(href)) { var a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = ' view'; d.appendChild(a); } }; }; }
+  var SITES = { gmgn: { name: 'GMGN', url: 'https://gmgn.ai/sol/token/' }, padre: { name: 'Padre', url: 'https://trade.padre.gg/trade/solana/' } };
+  function waitingTab(sym, site) {
+    var w = null; try { w = window.open('about:blank', '_blank'); } catch (e) {}
+    if (w) { try { w.document.title = 'Waiting for $' + sym; w.document.body.style.cssText = 'font:16px sans-serif;padding:24px'; w.document.body.textContent = 'Waiting for $' + sym + ' to launch. Approve it in your wallet; this tab then opens ' + SITES[site].name + '.'; } catch (e2) {} }
+    return w;
+  }
+  function closeTab(t) { if (t) { try { t.close(); } catch (e) {} } }
   $('launch').onclick = async function () {
     var btn = this, L = window.CoolPadLaunch; $('llog').textContent = '';
     if (!L) { say('m1', 'The launch code is not built yet. On Railway the build runs npm run build; check the deploy log.'); return; }
@@ -45,7 +52,9 @@
     if (!/^\d{1,2}(\.\d{1,3})?$/.test(buy) || +buy > cfg.maxBuy) { say('m1', 'The first buy must be from 0 to ' + cfg.maxBuy + ' SOL.'); return; }
     if (!logo) { say('m1', 'Choose a coin image.'); return; }
     if (!pubkey) { say('m1', 'Connect Phantom first.'); return; }
-    if (cfg.cluster === 'mainnet' && !confirm('This launches a real coin on MAINNET and spends real SOL (' + buy + ' SOL plus fees). Continue?')) return;
+    var site = SITES[$('lopen').value] && cfg.cluster === 'mainnet' ? $('lopen').value : '', tab = null;
+    if (site) tab = waitingTab(symbol, site); // opened now, while the click still counts; pointed at the coin after launch
+    if (cfg.cluster === 'mainnet' && !confirm('This launches a real coin on MAINNET and spends real SOL (' + buy + ' SOL plus fees). Continue?')) { closeTab(tab); return; }
     btn.disabled = true; say('m1', ''); var step = stepper($('llog'));
     try {
       var venue = $('lvenue').value, cw = $('cwallet').value.trim(), charity = null;
@@ -63,8 +72,9 @@
       if (charity && r.splitError) { try { var sp = step('Retrying the charity split'); await L.addPumpSplit({ cluster: cfg.cluster, wallet: phantom(), user: pubkey, platform: { wallet: charity.wallet, bps: charity.bps }, mint: r.mint }, sp); r.splitError = ''; } catch (e2) { charity = null; r.buyError = (r.buyError || '') + ' The charity split is NOT set: ' + (e2.message || e2); } }
       var d2 = step('Listing the coin on the site'); await api('/api/admin/launched', { mint: r.mint, signature: r.signature, name: name, symbol: symbol, image: md.image, venue: venue, charity: charity }); d2('ok', r.mint);
       lastMint = r.mint; $('lock').hidden = !charity;
+      if (tab && !tab.closed) { try { tab.opener = null; } catch (e7) {} try { tab.location.href = SITES[site].url + r.mint; tab = null; } catch (e8) {} }
       say('m1', 'Launched! The coin is now on the site.' + (r.buyError ? ' Note: your first buy failed: ' + r.buyError : ''), true);
-    } catch (e) { say('m1', e.message || String(e)); } finally { btn.disabled = false; }
+    } catch (e) { closeTab(tab); say('m1', e.message || String(e)); } finally { btn.disabled = false; }
   };
   var lastMint = '';
   $('lvenue').onchange = function () { $('charitybox').hidden = this.value !== 'pump'; };
