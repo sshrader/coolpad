@@ -118,6 +118,27 @@
       say('pfm', 'Claimed ' + n + ' SOL. Check your wallet.', true);
     } catch (e) { say('pfm', e.message || String(e)); } finally { btn.disabled = false; }
   };
+  function creatorReady() {
+    if (!window.CoolPadLaunch) { say('cfm', 'The launch code is not built yet. Check the deploy log.'); return false; }
+    if (!cfg) { say('cfm', 'Still loading the network settings.'); return false; }
+    if (!pubkey) { say('cfm', 'Connect Phantom first (in the launch box below). Use the wallet you launched with.'); return false; }
+    return true;
+  }
+  $('cfcheck').onclick = async function () {
+    if (!creatorReady()) return; say('cfm', 'Checking...', true);
+    try { var n = await window.CoolPadLaunch.creatorFees(cfg.cluster, cfg.program, pubkey); say('cfm', n > 0 ? n + ' SOL of creator fees waiting to be claimed.' : 'Nothing to claim yet for this wallet.', true); } catch (e) { say('cfm', e.message || String(e)); }
+  };
+  $('cfclaim').onclick = async function () {
+    var btn = this; if (!creatorReady()) return;
+    btn.disabled = true; say('cfm', ''); $('cflog').textContent = '';
+    try {
+      var n = await window.CoolPadLaunch.creatorFees(cfg.cluster, cfg.program, pubkey);
+      if (!(n > 0)) { say('cfm', 'Nothing to claim yet for this wallet.', true); return; }
+      if (!confirm('Claim ' + n + ' SOL of creator fees to ' + pubkey + '?')) { say('cfm', 'Claim cancelled. Nothing was sent.'); return; }
+      await window.CoolPadLaunch.claimCreatorFees({ cluster: cfg.cluster, programId: cfg.program, wallet: phantom(), user: pubkey }, stepper($('cflog')));
+      say('cfm', 'Claimed ' + n + ' SOL. Check your wallet.', true);
+    } catch (e) { say('cfm', e.message || String(e)); } finally { btn.disabled = false; }
+  };
   var lastMint = '';
   $('lvenue').onchange = function () { $('charitybox').hidden = this.value !== 'pump'; };
   $('lock').onclick = async function () {
