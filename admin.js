@@ -90,6 +90,28 @@
       say('mp', 'Platform ready. Address: ' + id + '. In Railway set PLATFORM_ID to this address and redeploy; new launches then use your platform.', true);
     } catch (e) { say('mp', e.message || String(e)); } finally { btn.disabled = false; }
   };
+  function ownPlatform() {
+    if (!window.CoolPadLaunch) { say('pfm', 'The launch code is not built yet. Check the deploy log.'); return false; }
+    if (!cfg) { say('pfm', 'Still loading the network settings.'); return false; }
+    if (!cfg.ownPlatform) { say('pfm', 'No platform of your own is set. Create it above, then set PLATFORM_ID in Railway and redeploy.'); return false; }
+    return true;
+  }
+  $('pfcheck').onclick = async function () {
+    if (!ownPlatform()) return; say('pfm', 'Checking...', true);
+    try { var n = await window.CoolPadLaunch.platformFees(cfg.cluster, cfg.program, cfg.platformId); say('pfm', n > 0 ? n + ' SOL earned and waiting to be claimed.' : 'Nothing to claim yet.', true); } catch (e) { say('pfm', e.message || String(e)); }
+  };
+  $('pfclaim').onclick = async function () {
+    var btn = this; if (!ownPlatform()) return;
+    if (!pubkey) { say('pfm', 'Connect Phantom first (in the launch box below). It must be the wallet that created the platform.'); return; }
+    btn.disabled = true; say('pfm', ''); $('pflog').textContent = '';
+    try {
+      var n = await window.CoolPadLaunch.platformFees(cfg.cluster, cfg.program, cfg.platformId);
+      if (!(n > 0)) { say('pfm', 'Nothing to claim yet.', true); return; }
+      if (!confirm('Claim ' + n + ' SOL of platform fees to ' + pubkey + '?')) return;
+      await window.CoolPadLaunch.claimPlatformFees({ cluster: cfg.cluster, programId: cfg.program, platformId: cfg.platformId, wallet: phantom(), user: pubkey }, stepper($('pflog')));
+      say('pfm', 'Claimed ' + n + ' SOL. Check your wallet.', true);
+    } catch (e) { say('pfm', e.message || String(e)); } finally { btn.disabled = false; }
+  };
   var lastMint = '';
   $('lvenue').onchange = function () { $('charitybox').hidden = this.value !== 'pump'; };
   $('lock').onclick = async function () {
