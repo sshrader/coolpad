@@ -100,3 +100,5 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 @keyframes smoke{from{transform:translateY(0) scale(.6);opacity:.7}to{transform:translateY(-34px) scale(1.5);opacity:0}}
 .fine{position:relative}
 @media(prefers-reduced-motion:reduce){.aurora,body::before,.elves span,.win,.smoke{animation:none}}
+
+.logoimg{border-radius:50%;display:block}
