@@ -76,6 +76,20 @@
       say('m1', 'Launched! The coin is now on the site.' + (r.buyError ? ' Note: your first buy failed: ' + r.buyError : ''), true);
     } catch (e) { closeTab(tab); say('m1', e.message || String(e)); } finally { btn.disabled = false; }
   };
+  $('mkplat').onclick = async function () {
+    var L = window.CoolPadLaunch, btn = this;
+    if (!L) { say('mp', 'The launch code is not built yet. Check the deploy log.'); return; }
+    if (!cfg || !pubkey) { say('mp', 'Connect Phantom first (in the launch box below).'); return; }
+    var fee = +$('pfee').value, cr = +$('pcreator').value, web = $('pweb').value.trim() || location.origin, img = $('pimg').value.trim() || web;
+    if (!(fee >= 0 && fee <= 2) || !(cr >= 0 && cr <= 0.5)) { say('mp', 'Platform fee 0 to 2 percent, creator fee 0 to 0.5 percent.'); return; }
+    if (!/^https:\/\//.test(web) || !/^https:\/\//.test(img)) { say('mp', 'The website and logo links must start with https://'); return; }
+    if (!confirm('Create your platform on ' + cfg.cluster.toUpperCase() + ' with a ' + fee + '% platform fee? Fees will go to ' + pubkey + '. This costs a small network fee.')) return;
+    btn.disabled = true; say('mp', ''); $('plog').textContent = '';
+    try {
+      var id = await L.createPlatform({ cluster: cfg.cluster, programId: cfg.program, wallet: phantom(), user: pubkey, web: web, img: img, feeBps: Math.round(fee * 100), creatorFeeBps: Math.round(cr * 100) }, stepper($('plog')));
+      say('mp', 'Platform ready. Address: ' + id + '. In Railway set PLATFORM_ID to this address and redeploy; new launches then use your platform.', true);
+    } catch (e) { say('mp', e.message || String(e)); } finally { btn.disabled = false; }
+  };
   var lastMint = '';
   $('lvenue').onchange = function () { $('charitybox').hidden = this.value !== 'pump'; };
   $('lock').onclick = async function () {

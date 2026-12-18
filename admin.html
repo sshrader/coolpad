@@ -9,6 +9,12 @@
 <div class="admin">
   <div class="card"><h2>Sign in</h2><label for="tok">Admin password</label><input type="password" id="tok" autocomplete="off"><p><button class="btn" id="signin" type="button">Sign in</button></p><div class="msg" id="m0"></div></div>
   <div id="panel" hidden>
+    <div class="card"><h2>Your Raydium platform (one time)</h2>
+      <p class="mut">A platform is your own LaunchLab account. It earns the platform fee on every trade of coins launched through it. Each wallet can create one. The wallet you connect becomes its owner and receives the fees, so use the wallet you want to keep.</p>
+      <div class="row"><div><label for="pfee">Platform fee (%)</label><input id="pfee" value="1" inputmode="decimal"></div><div><label for="pcreator">Creator fee (%)</label><input id="pcreator" value="0" inputmode="decimal"></div></div>
+      <label for="pweb">Website (https)</label><input id="pweb" maxlength="200" placeholder="Defaults to this site">
+      <label for="pimg">Logo image link (https, optional)</label><input id="pimg" maxlength="300">
+      <p><button class="btn alt" id="mkplat" type="button">Create my platform</button></p><div class="log" id="plog"></div><div class="msg" id="mp"></div></div>
     <div class="card"><h2>1. Launch the coin</h2>
       <p class="mut" id="net">Loading network...</p>
       <p><button class="btn alt" id="wallet" type="button">Connect Phantom</button> <span class="mut" id="wlabel"></span></p>
