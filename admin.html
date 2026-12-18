@@ -36,7 +36,7 @@
       <label for="lopen">After launch</label><select id="lopen"><option value="gmgn">Open this coin on GMGN</option><option value="padre">Open this coin on Padre</option><option value="">Stay on this page</option></select>
       <p class="mut">Opens a new tab once the coin exists. Allow pop-ups for this page. On devnet the trading sites will not know the coin, so use "Stay on this page" there.</p>
       <p class="mut" id="lfine">The wallet pays the network fees and the first buy, and approves the launch. This server never sees your keys.</p>
-      <p><button class="btn" id="launch" type="button">Launch coin</button> <button class="btn alt" id="lock" type="button" hidden>Lock the charity split (permanent)</button></p><div class="log" id="llog"></div><div class="msg" id="m1"></div>
+      <p><button class="btn" id="launch" type="button">Launch coin</button> <button class="btn alt" id="lock" type="button" hidden>Lock the charity split (permanent)</button></p><div class="log" id="llog"></div><div class="msg" id="m1"></div><div class="msg ok" id="openlinks"></div>
       <details><summary class="mut">Or use a coin that already exists</summary>
         <label for="name">Name</label><input id="name" maxlength="32"><div class="row"><div><label for="symbol">Ticker</label><input id="symbol" maxlength="10"></div><div><label for="mint">Mint address</label><input id="mint" maxlength="44"></div></div>
         <label for="link">Buy link (https)</label><input id="link" maxlength="300"><p><button class="btn alt" id="savecoin" type="button">Save coin</button></p><div class="msg" id="m1b"></div></details></div>
