@@ -43,8 +43,11 @@
     return w;
   }
   function closeTab(t) { if (t) { try { t.close(); } catch (e) {} } }
+  // Anything that goes wrong is shown under the button, so a click is never silent.
+  window.addEventListener('error', function (e) { say('m1', 'Something broke on this page: ' + (e && e.message || 'unknown error') + '. Reload and try again.'); });
+  window.addEventListener('unhandledrejection', function (e) { say('m1', 'Something went wrong: ' + (e && e.reason && e.reason.message || e.reason || 'unknown error')); });
   $('launch').onclick = async function () {
-    var btn = this, L = window.CoolPadLaunch; $('llog').textContent = '';
+    var btn = this, L = window.CoolPadLaunch; $('llog').textContent = ''; say('m1', 'Checking the form...', true); $('m1').scrollIntoView({ block: 'nearest' });
     if (!L) { say('m1', 'The launch code is not built yet. On Railway the build runs npm run build; check the deploy log.'); return; }
     if (!cfg) { say('m1', 'Still loading the network settings. Try again in a moment.'); return; }
     var name = $('lname').value.trim(), symbol = $('lsymbol').value.trim().replace(/^\$/, ''), buy = $('lbuy').value.trim();
