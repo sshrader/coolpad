@@ -10,6 +10,7 @@
 </head>
 <body>
 <div class="lights" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"></div>
 <canvas id="snow"></canvas>
 <div class="app">
   <aside class="side">
@@ -61,6 +62,27 @@
     <p class="fine mut">A coin can lose all of its value. Airdrops are random and not guaranteed. Nothing here is financial advice.</p>
     <span id="clock" hidden></span>
   </main>
+</div>
+<div class="village" aria-hidden="true">
+  <svg viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="pine"><rect x="-4" y="38" width="8" height="12" fill="#4a2f1b"/><path d="M0 -40 L22 -4 H8 L28 28 H-28 L-8 -4 H-22 Z" fill="#0f4a35"/><path d="M0 -40 L9 -24 H-9 Z M-4 -4 H4 L9 4 H-9 Z" fill="#eef6ff"/><circle cx="-6" cy="12" r="2.2" fill="#ff4d5e"/><circle cx="8" cy="18" r="2.2" fill="#ffd166"/></g>
+      <g id="cane"><path d="M0 40 V-18 a12 12 0 0 1 24 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M0 40 V-18 a12 12 0 0 1 24 0" fill="none" stroke="#e63946" stroke-width="7" stroke-dasharray="7 9" stroke-linecap="round"/></g>
+    </defs>
+    <path d="M0 150 C180 90 320 140 520 105 C720 70 860 135 1060 100 C1230 72 1340 110 1440 90 V240 H0 Z" fill="#17496a"/>
+    <path d="M0 175 C220 140 380 185 620 150 C860 118 1020 180 1240 148 C1340 134 1400 150 1440 142 V240 H0 Z" fill="#dbeaf6"/>
+    <path d="M0 205 C260 178 470 215 720 190 C960 168 1180 212 1440 186 V240 H0 Z" fill="#f4f9ff"/>
+    <use href="#pine" x="70" y="150" transform="scale(1)"/><use href="#pine" x="130" y="165"/><use href="#pine" x="380" y="160"/><use href="#pine" x="1010" y="152"/><use href="#pine" x="1290" y="150"/><use href="#pine" x="1370" y="165"/><use href="#pine" x="1180" y="168"/>
+    <use href="#cane" x="205" y="170"/><use href="#cane" x="1120" y="172"/>
+    <g transform="translate(560 112)">
+      <rect x="0" y="40" width="150" height="62" fill="#9b3d2e"/><path d="M-12 42 L75 -4 L162 42 Z" fill="#c0392b"/><path d="M-12 42 L75 -4 L162 42 L150 42 L75 6 L0 42 Z" fill="#fff" opacity=".9"/>
+      <rect x="112" y="6" width="16" height="30" fill="#7a2f23"/><circle class="smoke" cx="120" cy="2" r="7" fill="#dfe9f5"/><circle class="smoke" cx="124" cy="-6" r="6" fill="#dfe9f5" style="animation-delay:-2s"/>
+      <rect class="win" x="18" y="56" width="28" height="26" rx="3" fill="#ffd166"/><rect class="win" x="104" y="56" width="28" height="26" rx="3" fill="#ffd166"/>
+      <rect x="62" y="62" width="26" height="40" rx="3" fill="#5a2a1e"/><circle cx="83" cy="84" r="2" fill="#ffd166"/>
+      <text x="75" y="30" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" font-weight="700" fill="#2b1209">WORKSHOP</text>
+    </g>
+  </svg>
+  <div class="elves"><span>🧝</span><span>🎁</span><span>🧝‍♀️</span><span>⛄</span><span>🦌</span><span>🧝‍♂️</span><span>🎄</span><span>🧝</span></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/route.js"></script>

@@ -1,15 +1,15 @@
-:root{--bg:#000;--panel:#0b0b0d;--line:#1f1f23;--mut:#8b8b93;--txt:#f5f5f7;--gold:#ffd166}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(900px 420px at 10% -6%,rgba(214,40,40,.2),transparent 62%),radial-gradient(900px 420px at 96% -4%,rgba(42,157,74,.2),transparent 62%),var(--bg);background-attachment:fixed;color:var(--txt);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--gold)}code{background:#151518;border:1px solid var(--line);padding:3px 7px;border-radius:7px;word-break:break-all;font:12px ui-monospace,monospace}
+:root{--bg:#06111f;--panel:rgba(9,27,48,.82);--line:#27507a;--mut:#93abc8;--txt:#f5f8ff;--gold:#ffd166;--navy:#0a1f38}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:#06111f}
+body{margin:0;background:linear-gradient(180deg,#040b18 0,#0a1d36 45%,#0f3040 100%) fixed;color:var(--txt);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}code{background:#07162a;border:1px solid var(--line);padding:3px 7px;border-radius:7px;word-break:break-all;font:12px ui-monospace,monospace}
 .mut{color:var(--mut);font-size:13px}.big{font-size:20px;font-weight:700;margin-bottom:4px}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.7}
 .app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;background:rgba(5,16,30,.8);backdrop-filter:blur(8px)}
 .brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;padding:6px 10px 18px;white-space:nowrap}.logo{font-size:22px}
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:#c8c8cf;text-decoration:none;font-weight:500}
-.nav a:hover,.nav a.on{background:#17171a;color:#fff}.grow{flex:1}
+.nav a:hover,.nav a.on{background:#12335a;color:#fff}.grow{flex:1}
 .pill{align-self:flex-start;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 11px/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--gold)}
 main{padding:34px 32px 60px;max-width:1160px;width:100%;margin:0 auto}
 .hero{text-align:center;padding:10px 0 8px}
@@ -19,7 +19,7 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1.05;margin:0 0 12px;letter-spacin
 .status b{font-weight:600}.dot{color:var(--mut)}
 .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn{display:inline-block;border:0;border-radius:999px;padding:12px 22px;font:600 15px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
-.btn.white{background:#fff;color:#000}.btn.ghost{background:#151518;color:#fff;border:1px solid var(--line)}.btn.sm{padding:9px 15px;font-size:13px}
+.btn.white{background:#fff;color:#000}.btn.ghost{background:#0f2a48;color:#fff;border:1px solid var(--line)}.btn.sm{padding:9px 15px;font-size:13px}
 .btn:hover{filter:brightness(.92)}.btn:disabled{opacity:.5}
 .mapcard{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);margin:22px 0 14px}
 #map{height:clamp(340px,58vh,560px);background:#0b1a2e}
@@ -30,7 +30,7 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1.05;margin:0 0 12px;letter-spacin
 .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;scroll-margin-top:16px}
 .card h2{font:600 11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
 .card p{margin:12px 0}
-input{width:100%;font:inherit;color:#fff;background:#000;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input{width:100%;font:inherit;color:#fff;background:#06152a;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .feed div{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.feed div:last-child{border:0}.feed b{color:var(--gold)}
 .fine{margin-top:18px;text-align:center}
 /* map markers */
@@ -65,7 +65,7 @@ input{width:100%;font:inherit;color:#fff;background:#000;border:1px solid var(--
 .count{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:999px;background:rgba(214,40,40,.16);border:1px solid rgba(214,40,40,.5);color:#ffd9d9;font:600 13px ui-monospace,monospace;letter-spacing:.03em}
 .count:empty{display:none}
 .mapbar{position:absolute;top:10px;right:10px;z-index:1001;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 70px)}
-.mapbar button{background:rgba(11,11,13,.88);color:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:600 12px/1 inherit;font-family:inherit;cursor:pointer;backdrop-filter:blur(6px)}
+.mapbar button{background:rgba(8,24,44,.9);color:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:600 12px/1 inherit;font-family:inherit;cursor:pointer;backdrop-filter:blur(6px)}
 .mapbar button[aria-pressed=true]{background:#d62828;border-color:#d62828}
 .fxbox{position:absolute;inset:0;pointer-events:none;z-index:700;overflow:hidden}
 .fx{position:absolute;transform:translate(-50%,-50%);animation:fx 1.2s ease-out forwards;will-change:transform,opacity}
@@ -76,6 +76,27 @@ input{width:100%;font:inherit;color:#fff;background:#000;border:1px solid var(--
 @keyframes treeglow{from{filter:drop-shadow(0 0 2px #3ddc84)}to{filter:drop-shadow(0 0 8px #ff3b4e)}}
 .stop.done{opacity:1;filter:drop-shadow(0 0 6px #ffd166)}
 .trail{filter:drop-shadow(0 0 4px #ffd166)}
-.pop .leaflet-popup-content-wrapper{background:#0b0b0d;color:#fff;border:1px solid #1f1f23;border-radius:12px}.pop .leaflet-popup-tip{background:#0b0b0d}
+.pop .leaflet-popup-content-wrapper{background:#0a1f38;color:#fff;border:1px solid #27507a;border-radius:12px}.pop .leaflet-popup-tip{background:#0a1f38}
 .pop .leaflet-popup-content{margin:10px 14px;font:13px/1.4 Inter,system-ui,sans-serif}.pop b{color:#ffd166}
 @media(prefers-reduced-motion:reduce){.lights::before,.lights::after,.tree,.rigsvg{animation:none}}
+
+/* North Pole: night sky, aurora, stars and a little village with elves */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.9;animation:stars 5s ease-in-out infinite alternate;
+ background-image:radial-gradient(1.5px 1.5px at 8% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 30%,#cfe6ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 37% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 51% 22%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 66% 14%,#ffe9b0 50%,transparent 51%),radial-gradient(1px 1px at 79% 34%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 91% 10%,#cfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 14% 55%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 58% 48%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 86% 60%,#fff 50%,transparent 51%);}
+@keyframes stars{from{opacity:.55}to{opacity:1}}
+.aurora{position:fixed;left:-10%;right:-10%;top:-8%;height:60vh;z-index:0;pointer-events:none;opacity:.55;filter:blur(40px);
+ background:radial-gradient(ellipse 28% 55% at 22% 40%,rgba(61,220,132,.75),transparent 70%),radial-gradient(ellipse 30% 50% at 52% 30%,rgba(77,163,255,.6),transparent 70%),radial-gradient(ellipse 26% 55% at 80% 42%,rgba(176,108,255,.55),transparent 70%);animation:aurora 16s ease-in-out infinite alternate}
+@keyframes aurora{from{transform:translateX(-4%) skewX(-4deg)}to{transform:translateX(4%) skewX(4deg)}}
+.app,.village{position:relative;z-index:1}
+.village{margin-top:40px;line-height:0}
+.village svg{display:block;width:100%;height:auto;min-height:120px}
+.elves{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:space-around;padding:0 6%;line-height:1;pointer-events:none}
+.elves span{font-size:clamp(22px,3.4vw,38px);animation:hop 1.6s ease-in-out infinite}
+.elves span:nth-child(2n){animation-delay:-.5s}.elves span:nth-child(3n){animation-delay:-1s}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.win{animation:flick 3s steps(1) infinite}.win:nth-of-type(2n){animation-delay:-1.2s}
+@keyframes flick{0%,100%{opacity:1}45%{opacity:.7}50%{opacity:1}}
+.smoke{animation:smoke 4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes smoke{from{transform:translateY(0) scale(.6);opacity:.7}to{transform:translateY(-34px) scale(1.5);opacity:0}}
+.fine{position:relative}
+@media(prefers-reduced-motion:reduce){.aurora,body::before,.elves span,.win,.smoke{animation:none}}
