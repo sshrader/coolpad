@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
+<div class="lights" aria-hidden="true"></div>
 <canvas id="snow"></canvas>
 <div class="app">
   <aside class="side">
@@ -27,9 +28,17 @@
       <h1>Santa is coming to town.</h1>
       <p class="lead">Follow the sleigh around the world. Hold the coin, drop a pin, and get in the draw at every stop.</p>
       <div class="status"><span>🛷</span><b id="where">Loading...</b><span class="dot">·</span><span id="eta" class="mut"></span></div>
-      <div class="cta"><a class="btn white" id="buy" href="#" target="_blank" rel="noopener noreferrer" hidden>Buy the coin</a><a class="btn ghost" href="#holders-card">Put me on the map</a></div>
+      <div class="count" id="xmas" aria-live="off"></div>
+      <div class="cta"><a class="btn red" id="buy" href="#" target="_blank" rel="noopener noreferrer" hidden>Buy the coin</a><a class="btn ghost" href="#holders-card">Put me on the map</a></div>
     </section>
-    <section class="mapcard"><div id="map"></div></section>
+    <section class="mapcard">
+      <div class="mapbar" role="group" aria-label="Map options">
+        <button type="button" id="bfollow" aria-pressed="false">🎯 Follow Santa</button>
+        <button type="button" id="bnight" aria-pressed="true">🌙 Night</button>
+        <button type="button" id="btrees" aria-pressed="true">🎄 Holders</button>
+        <button type="button" id="breset">🌍 Reset</button>
+      </div>
+      <div id="map"></div></section>
     <section class="steps">
       <div class="step"><small>01 Launch</small><div>The coin goes live on Raydium LaunchLab.</div></div>
       <div class="step"><small>02 Hold</small><div>Holders are in the draw at every stop.</div></div>

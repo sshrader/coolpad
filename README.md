@@ -44,3 +44,6 @@ The admin page can launch on **pump.fun** (default) or Raydium LaunchLab. On pum
 - Fees wait in the coin's fee vault until someone pays out (`payOutPumpFees`); a payout UI is not built yet.
 - Not yet tested end to end: pump.fun may only exist on mainnet (needs real SOL), and the bundle needs `npm install` + `npm run build` on Railway first.
 - Charity fundraising has legal and tax rules in many places; make only claims that are true.
+
+## Festive map features
+Blinking lights across the top, a countdown to Christmas, a glowing trail showing where Santa has flown, click any stop for its status (and who won, in demo), sparkles behind the sleigh and a gift burst when he lands, a night shade showing where the sun is down right now, 🎄 pins for holders, and map buttons: Follow Santa, Night, Holders, Reset. Motion is off for visitors who ask their device for reduced motion.
