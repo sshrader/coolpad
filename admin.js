@@ -57,20 +57,21 @@
     if (cfg.cluster === 'mainnet' && !confirm('This launches a real coin on MAINNET and spends real SOL (' + buy + ' SOL plus fees). Continue?')) { closeTab(tab); return; }
     btn.disabled = true; say('m1', ''); var step = stepper($('llog'));
     try {
+      var links = { website: $('lweb').value.trim(), twitter: $('ltw').value.trim(), telegram: $('ltg').value.trim() };
       var venue = $('lvenue').value, cw = $('cwallet').value.trim(), charity = null;
       if (venue === 'pump' && cw) {
         var pct = +$('cpct').value; if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(cw) || cw === pubkey || !(pct >= 1 && pct <= 99) || pct !== Math.floor(pct)) throw new Error('Check the charity wallet (it must differ from your wallet) and use a whole-number share from 1 to 99.');
         charity = { name: $('cname').value.trim(), wallet: cw, bps: pct * 100, url: $('curl').value.trim() };
         if (!confirm('Send ' + pct + '% of this coin\'s creator fees to ' + (charity.name || 'the charity') + ' at ' + cw + '? Check the address against the charity\'s official page.')) throw new Error('Cancelled.');
       }
-      var d = step('Saving the coin details'), md = await api('/api/admin/metadata', { logo: logo, name: name, symbol: symbol, description: $('ldesc').value }); d('ok', 'saved');
+      var d = step('Saving the coin details'), md = await api('/api/admin/metadata', { logo: logo, name: name, symbol: symbol, description: $('ldesc').value, links: links }); d('ok', 'saved');
       var coin = { id: '1', name: name, symbol: symbol, uri: md.uri, buySol: +buy };
       var res = venue === 'pump'
         ? await L.launchPumpBatch({ cluster: cfg.cluster, wallet: phantom(), user: pubkey, platform: charity ? { wallet: charity.wallet, bps: charity.bps } : null, coins: [coin] }, step)
         : await L.launchBatch({ venue: 'launchlab', cluster: cfg.cluster, wallet: phantom(), user: pubkey, programId: cfg.program, platformId: cfg.platformId, coins: [coin] }, step);
       var r = res[0]; if (!r.ok) throw new Error(r.error || 'The launch did not go through.');
       if (charity && r.splitError) { try { var sp = step('Retrying the charity split'); await L.addPumpSplit({ cluster: cfg.cluster, wallet: phantom(), user: pubkey, platform: { wallet: charity.wallet, bps: charity.bps }, mint: r.mint }, sp); r.splitError = ''; } catch (e2) { charity = null; r.buyError = (r.buyError || '') + ' The charity split is NOT set: ' + (e2.message || e2); } }
-      var d2 = step('Listing the coin on the site'); await api('/api/admin/launched', { mint: r.mint, signature: r.signature, name: name, symbol: symbol, image: md.image, venue: venue, charity: charity }); d2('ok', r.mint);
+      var d2 = step('Listing the coin on the site'); await api('/api/admin/launched', { mint: r.mint, signature: r.signature, name: name, symbol: symbol, image: md.image, venue: venue, charity: charity, links: links }); d2('ok', r.mint);
       lastMint = r.mint; $('lock').hidden = !charity;
       if (tab && !tab.closed) { try { tab.opener = null; } catch (e7) {} try { tab.location.href = SITES[site].url + r.mint; tab = null; } catch (e8) {} }
       say('m1', 'Launched! The coin is now on the site.' + (r.buyError ? ' Note: your first buy failed: ' + r.buyError : ''), true);

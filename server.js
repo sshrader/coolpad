@@ -101,6 +101,19 @@ async function rpcProxy(req, res, cluster) {
   } catch (e) { send(res, 502, { error: 'The RPC did not answer.' }); }
 }
 // The coin's image and token details, saved on this server so the launch can point at them.
+// Optional links on the coin: https only, and the X and Telegram links must really point to those sites.
+const LINK_HOSTS = { website: null, twitter: /^(www\.|mobile\.)?(x|twitter)\.com$/, telegram: /^(www\.)?(t\.me|telegram\.me)$/ };
+function cleanLinks(src) {
+  const out = {}; src = src && typeof src === 'object' ? src : {};
+  for (const k of Object.keys(LINK_HOSTS)) {
+    const v = String(src[k] == null ? '' : src[k]).trim(); if (!v) continue;
+    let u; try { u = new URL(v); } catch (e) { return { error: 'The ' + k + ' link is not a valid address.' }; }
+    if (u.protocol !== 'https:' || u.username || u.password || v.length > 300) return { error: 'The ' + k + ' link must start with https:// and be under 300 characters.' };
+    if (LINK_HOSTS[k] && !LINK_HOSTS[k].test(u.hostname.toLowerCase())) return { error: 'The ' + k + ' link must be on ' + (k === 'twitter' ? 'x.com' : 't.me') + '.' };
+    out[k] = u.href;
+  }
+  return { links: out };
+}
 async function metadata(req, res, b) {
   const m = /^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/.exec(String(b.logo || '')), logo = m ? Buffer.from(m[1], 'base64') : null;
   if (!logo || logo.length < 100 || logo.length > 1.3 * 1024 * 1024 || logo.subarray(0, 4).toString('hex') !== '89504e47') return send(res, 400, { error: 'The coin image must be a PNG under 1 MB.' });
@@ -108,9 +121,10 @@ async function metadata(req, res, b) {
   if (iw < 64 || ih < 64 || iw > 1024 || ih > 1024) return send(res, 400, { error: 'The coin image must be between 64 and 1024 px.' });
   const name = clean(b.name, 32), symbol = clean(b.symbol, 10), description = clean(b.description, 500);
   if (!name || !/^[A-Za-z0-9._-]{1,10}$/.test(symbol)) return send(res, 400, { error: 'Give the coin a name and a ticker of 1 to 10 letters or digits.' });
-  const id = crypto.randomBytes(8).toString('hex'), base = baseUrl(req);
+  const lk = cleanLinks(b.links); if (lk.error) return send(res, 400, { error: lk.error });
+  const id = crypto.randomBytes(8).toString('hex'), base = baseUrl(req), L = lk.links;
   fs.writeFileSync(path.join(IMG_DIR, id + '.png'), logo);
-  fs.writeFileSync(path.join(META_DIR, id + '.json'), JSON.stringify({ name, symbol, description, image: base + '/images/' + id + '.png', external_url: base }, null, 2));
+  fs.writeFileSync(path.join(META_DIR, id + '.json'), JSON.stringify({ name, symbol, description, image: base + '/images/' + id + '.png', external_url: L.website || base, website: L.website, twitter: L.twitter, telegram: L.telegram, extensions: L }, null, 2));
   send(res, 201, { uri: base + '/metadata/' + id + '.json', image: base + '/images/' + id + '.png' });
 }
 // After the wallet launched the coin: read the transaction from the chain before putting the coin on the site.
@@ -127,11 +141,12 @@ async function launched(req, res, b) {
   const keys = tx.transaction.message.accountKeys.concat((tx.meta.loadedAddresses || {}).writable || [], (tx.meta.loadedAddresses || {}).readonly || []);
   const pump = b.venue === 'pump';
   if (!keys.includes(mint) || !keys.includes(pump ? PUMP_PROGRAM : PROGRAMS[CLUSTER])) return send(res, 400, { error: 'That transaction is not a ' + (pump ? 'pump.fun' : 'LaunchLab') + ' launch of this coin.' });
+  const lk = cleanLinks(b.links); if (lk.error) return send(res, 400, { error: lk.error });
   const ch = b.charity && typeof b.charity === 'object' ? b.charity : null;
   const charity = ch && B58_RE.test(String(ch.wallet || '')) && Number.isInteger(ch.bps) && ch.bps >= 100 && ch.bps <= 9900
     ? { name: clean(ch.name, 60), wallet: ch.wallet, bps: ch.bps, url: /^https:\/\//.test(ch.url || '') ? clean(ch.url, 300) : '', locked: !!ch.locked } : null;
   const link = pump ? (CLUSTER === 'mainnet' ? 'https://pump.fun/coin/' + mint : 'https://explorer.solana.com/address/' + mint + '?cluster=devnet') : CLUSTER === 'mainnet' ? 'https://raydium.io/launchpad/token/?mint=' + mint : 'https://explorer.solana.com/address/' + mint + '?cluster=devnet';
-  state.coin = { name: clean(b.name, 32), symbol: clean(b.symbol, 10).replace(/^\$/, ''), mint, image: /^https:\/\//.test(b.image || '') ? clean(b.image, 300) : '', link, signature: sig, venue: pump ? 'pump' : 'launchlab', charity, cluster: CLUSTER, createdAt: Date.now() };
+  state.coin = { name: clean(b.name, 32), symbol: clean(b.symbol, 10).replace(/^\$/, ''), mint, image: /^https:\/\//.test(b.image || '') ? clean(b.image, 300) : '', link, signature: sig, venue: pump ? 'pump' : 'launchlab', charity, cluster: CLUSTER, links: lk.links, createdAt: Date.now() };
   save(); send(res, 200, publicState());
 }
 
@@ -226,7 +241,8 @@ const server = http.createServer(async (req, res) => {
         if (mint && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) return send(res, 400, { error: 'That mint address is not valid.' });
         if (image && !/^https:\/\//.test(image)) return send(res, 400, { error: 'The image must be an https link.' });
         if (link && !/^https:\/\//.test(link)) return send(res, 400, { error: 'The buy link must be an https link.' });
-        state.coin = { name, symbol, mint, image, link, createdAt: Date.now() }; save(); return send(res, 200, publicState());
+        const lk2 = cleanLinks(b.links); if (lk2.error) return send(res, 400, { error: lk2.error });
+        state.coin = { name, symbol, mint, image, link, links: lk2.links, createdAt: Date.now() }; save(); return send(res, 200, publicState());
       }
       if (p === '/api/admin/start') {
         if (!state.coin) return send(res, 400, { error: 'Create the coin first.' });

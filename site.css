@@ -102,3 +102,4 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 @media(prefers-reduced-motion:reduce){.aurora,body::before,.elves span,.win,.smoke{animation:none}}
 
 .logoimg{border-radius:50%;display:block}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}.links a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;text-decoration:none;color:#fff;background:#0f2a48}.links a:hover{background:#12335a}

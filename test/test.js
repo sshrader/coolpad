@@ -61,6 +61,15 @@ let failed = 0; const check = (n, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') 
   const mdj = await md.json();
   check('coin details save (the image is bigger than a normal request)', md.status === 201 && /\/metadata\/[a-f0-9]{16}\.json$/.test(mdj.uri));
   check('the saved details are public', (await fetch(mdj.uri.replace(/^https?:\/\/[^/]+/, base))).status === 200 && (await fetch(mdj.image.replace(/^https?:\/\/[^/]+/, base))).status === 200);
+  const mk = (links) => post('/api/admin/metadata', { logo: bigPad, name: 'Santa Coin', symbol: 'SANTA', links });
+  const withLinks = await mk({ website: 'https://santa.example.com', twitter: 'https://x.com/santacoin/status/123', telegram: 'https://t.me/santacoin' });
+  const wj = await withLinks.json(), meta = await (await fetch(wj.uri.replace(/^https?:\/\/[^/]+/, base))).json();
+  check('website, X and Telegram links go into the coin metadata', withLinks.status === 201 && meta.website === 'https://santa.example.com/' && meta.twitter.startsWith('https://x.com/') && meta.telegram === 'https://t.me/santacoin' && meta.external_url === meta.website);
+  check('an http link is refused', (await mk({ website: 'http://insecure.example.com' })).status === 400);
+  check('a javascript link is refused', (await mk({ website: 'javascript:alert(1)' })).status === 400);
+  check('an X link must be on x.com', (await mk({ twitter: 'https://evil.example.com/x.com/santa' })).status === 400);
+  check('a Telegram link must be on t.me', (await mk({ telegram: 'https://x.com/santa' })).status === 400);
+  check('links are optional', (await mk({})).status === 201);
   check('a huge body is still refused', (await post('/api/admin/coin', { name: 'x'.repeat(40000), symbol: 'X' })).status === 413);
   check('a launch with a bad mint is refused (and does not hang)', (await post('/api/admin/launched', { mint: 'nope', signature: 'nope' })).status === 400);
   check('reset clears the run', (await (await post('/api/admin/reset', {})).json()).status === 'idle');

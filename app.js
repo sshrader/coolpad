@@ -26,6 +26,9 @@
       $('coincard').hidden = false; $('coinname').textContent = j.coin.name + ' ($' + j.coin.symbol + ')'; $('amt').textContent = j.amount + ' $' + j.coin.symbol;
       $('ca').textContent = j.coin.mint || 'Contract address coming soon'; $('holders').textContent = j.holders;
       var b = $('buy'); if (j.coin.link) { b.href = j.coin.link; b.hidden = false; } else b.hidden = true;
+      var cl = $('clinks'), lk = j.coin.links || {}, lbl = { website: '🌐 Website', twitter: '𝕏 Post', telegram: '✈️ Telegram' }; cl.textContent = ''; var any = false;
+      ['website', 'twitter', 'telegram'].forEach(function (k) { if (lk[k] && /^https:\/\//.test(lk[k])) { any = true; var a2 = document.createElement('a'); a2.href = lk[k]; a2.target = '_blank'; a2.rel = 'noopener noreferrer'; a2.textContent = lbl[k]; cl.appendChild(a2); } });
+      cl.hidden = !any;
       var ch = j.coin.charity, cb = $('charity');
       if (ch) { cb.hidden = false; cb.textContent = ''; var pc = (ch.bps / 100) + '% of this coin\u2019s creator fees go to ' + (ch.name || 'a charity') + ' (wallet ' + ch.wallet.slice(0, 4) + '\u2026' + ch.wallet.slice(-4) + ')' + (ch.locked ? ', locked so it can\u2019t be changed. ' : '. This split is set by the launcher and can be changed unless locked. ');
         cb.appendChild(document.createTextNode(pc)); if (ch.url && /^https:\/\//.test(ch.url)) { var a = document.createElement('a'); a.href = ch.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Charity page'; cb.appendChild(a); }
